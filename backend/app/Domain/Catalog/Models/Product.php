@@ -4,15 +4,19 @@ namespace App\Domain\Catalog\Models;
 
 use App\Domain\Catalog\Concerns\HasUniqueSlug;
 use App\Domain\Catalog\Enums\ProductStatus;
+use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable(['category_id', 'name', 'description', 'price', 'stock', 'status', 'image_path'])]
+#[UseFactory(ProductFactory::class)]
 class Product extends Model
 {
-    use HasUniqueSlug;
+    use HasFactory, HasUniqueSlug;
 
     public const LOW_STOCK_THRESHOLD = 5;
 
