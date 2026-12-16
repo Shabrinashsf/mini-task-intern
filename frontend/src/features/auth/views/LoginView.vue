@@ -4,7 +4,7 @@ import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import Password from 'primevue/password'
 import { useToast } from 'primevue/usetoast'
-import { computed, reactive, ref } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useApiError } from '@/composables/useApiError'
 import { safeRedirect } from '@/router/redirect'
@@ -19,7 +19,19 @@ const { fieldErrors, clearErrors, handleError } = useApiError()
 
 const form = reactive({ email: '', password: '' })
 const submitting = ref(false)
-const sessionExpired = computed(() => route.query.expired === '1')
+const sessionExpired = ref(route.query.expired === '1')
+
+if (sessionExpired.value) {
+  const { expired: _expired, ...query } = route.query
+  router.replace({ query })
+}
+
+watch(
+  () => [form.email, form.password],
+  () => {
+    sessionExpired.value = false
+  },
+)
 
 function validate(): boolean {
   const errors: Record<string, string> = {}
@@ -31,6 +43,7 @@ function validate(): boolean {
 
 async function submit(): Promise<void> {
   clearErrors()
+  sessionExpired.value = false
   if (!validate()) return
 
   submitting.value = true
@@ -73,7 +86,7 @@ async function submit(): Promise<void> {
           <h2 class="text-2xl font-bold">Masuk Admin</h2>
           <p class="mt-1 text-sm text-slate-500">Gunakan akun admin untuk mengelola produk.</p>
 
-          <Message v-if="sessionExpired" severity="warn" class="mt-6" :closable="false">
+          <Message v-if="sessionExpired" severity="warn" class="mt-6" closable @close="sessionExpired = false">
             Sesi Anda telah berakhir. Silakan login kembali.
           </Message>
 
@@ -85,7 +98,7 @@ async function submit(): Promise<void> {
                 v-model="form.email"
                 type="email"
                 autocomplete="username"
-                placeholder="admin@kencana.test"
+                placeholder="admin@example.com"
                 :invalid="!!fieldErrors.email"
                 fluid
                 autofocus

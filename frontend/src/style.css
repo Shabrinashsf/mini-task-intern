@@ -9,6 +9,17 @@
   --color-brand-dark: #b91c1c;
 }
 
+@layer components {
+  .p-datatable-thead > tr > th.p-datatable-column-sorted {
+    background: transparent;
+    color: var(--color-slate-900);
+  }
+
+  .p-datatable-thead > tr > th.p-datatable-column-sorted .p-datatable-sort-icon {
+    color: var(--color-brand);
+  }
+}
+
 @layer base {
   html {
     color-scheme: light;

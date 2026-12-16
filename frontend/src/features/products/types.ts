@@ -21,14 +21,14 @@ export interface Product {
 export interface StatusOption {
   value: ProductStatus
   label: string
-  severity: 'secondary' | 'success' | 'contrast'
+  pill: string
   color: string
 }
 
 export const PRODUCT_STATUSES: StatusOption[] = [
-  { value: 'draft', label: 'Draft', severity: 'secondary', color: '#94A3B8' },
-  { value: 'published', label: 'Published', severity: 'success', color: '#16A34A' },
-  { value: 'archived', label: 'Archived', severity: 'contrast', color: '#334155' },
+  { value: 'draft', label: 'Draft', pill: 'bg-amber-50 text-amber-700 ring-amber-200', color: '#F59E0B' },
+  { value: 'published', label: 'Published', pill: 'bg-emerald-50 text-emerald-700 ring-emerald-200', color: '#10B981' },
+  { value: 'archived', label: 'Archived', pill: 'bg-slate-100 text-slate-600 ring-slate-200', color: '#94A3B8' },
 ]
 
 export function statusOption(status: ProductStatus): StatusOption {

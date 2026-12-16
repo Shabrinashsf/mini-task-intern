@@ -43,7 +43,7 @@ Diagram Excalidraw dan penjelasan teknisnya ada di folder [`docs/`](docs/README.
 | Requirement | Implementasi |
 |---|---|
 | Login admin | Laravel Sanctum (token). Halaman `/admin/*` dijaga router guard, yang belum login diarahkan ke `/login` lalu dikembalikan ke halaman tujuan. Katalog tetap publik. |
-| Dashboard ringkasan | Total produk, jumlah per status (kartu + chart donat), total kategori, 5 produk terbaru, daftar stok menipis. |
+| Dashboard ringkasan | Sapaan dan aksi cepat, kartu total produk, produk tayang (persentase), nilai stok tayang, produk yang perlu perhatian (habis dan menipis), chart donat status, grafik produk per kategori (klik untuk memfilter), 5 produk terbaru dengan foto, dan daftar stok menipis. |
 | Manajemen kategori | CRUD dua tingkat (kategori dan subkategori, struktur mengikuti menu Produk situs Kencana). Kategori yang masih punya produk atau subkategori ditolak dengan HTTP 409 dan pesan jelas, dijaga di Action dan foreign key `RESTRICT`. |
 | Manajemen produk | CRUD nama, kategori, harga, stok, deskripsi, status, dan upload gambar. |
 | Pencarian dan filter | Admin: cari nama, filter kategori dan status. Katalog: cari, tab kategori dengan subkategori, dan mega menu Produk di navbar. Memfilter kategori induk ikut menampilkan produk subkategorinya. |
@@ -152,6 +152,7 @@ Aplikasi berjalan di `http://localhost:5173`.
 | File | Variabel | Default | Fungsi |
 |---|---|---|---|
 | `backend/.env` | `SERVER_PORT` | `8001` | Port yang dipakai `php artisan serve` |
+| `backend/.env` | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | lihat bagian Akun admin | Akun admin yang dibuat seeder |
 | `backend/.env` | `APP_URL` | `http://localhost:8001` | Dipakai untuk membentuk URL gambar produk |
 | `backend/.env` | `FRONTEND_URL` | `http://localhost:5173` | Origin yang diizinkan CORS (pisahkan dengan koma bila lebih dari satu) |
 | `backend/.env` | `FILESYSTEM_DISK` | `public` | Disk penyimpanan gambar, bisa diganti ke S3 tanpa mengubah kode |
@@ -161,11 +162,13 @@ Aplikasi berjalan di `http://localhost:5173`.
 
 ## Akun admin
 
-Dibuat oleh seeder:
+Dibuat oleh seeder dari variabel `ADMIN_NAME`, `ADMIN_EMAIL`, dan `ADMIN_PASSWORD` di `backend/.env`. Nilai bawaan di `.env.example`:
 
 | Email | Password |
 |---|---|
-| `admin@kencana.test` | `password` |
+| `admin@example.com` | `UzZ9-LARn-dEAu-QnMd!` |
+
+Password ini khusus untuk demo lokal. Untuk server sungguhan, ganti `ADMIN_PASSWORD` di `.env` lalu jalankan `php artisan db:seed --class=AdminUserSeeder`. Seeder menolak berjalan bila `ADMIN_PASSWORD` kosong.
 
 Seeder juga membuat 5 kategori utama berurutan sesuai situs Kencana (Dekoratif/Arsitektural, Roofing & Walling, Kerangka Green House, Struktural, Pendukung) dengan 16 subkategori dan 15 produk dengan campuran status (10 Published, 3 Draft, 2 Archived), termasuk produk dengan stok habis dan stok menipis.
 
@@ -302,7 +305,7 @@ Semua endpoint berada di bawah prefix `/api` dan mengembalikan JSON.
 
 | Method | Endpoint | Keterangan |
 |---|---|---|
-| GET | `/admin/dashboard` | Total produk, jumlah per status, total kategori, produk terbaru, stok menipis. |
+| GET | `/admin/dashboard` | Total produk, jumlah per status, total kategori dan subkategori, nilai stok tayang, jumlah stok habis dan menipis, produk per kategori induk, produk terbaru, stok menipis. |
 | GET | `/admin/categories` | Semua kategori (induk lalu anaknya) beserta `products_count` dan `children_count`. |
 | POST | `/admin/categories` | Body `name`, `description`, `parent_id` (opsional, maksimal 2 tingkat). |
 | GET | `/admin/categories/{id}` | Detail kategori. |

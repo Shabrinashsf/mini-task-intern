@@ -383,7 +383,7 @@ onMounted(() => {
             <span v-else :class="data.stock <= 5 ? 'font-semibold text-amber-600' : ''">{{ formatNumber(data.stock) }}</span>
           </template>
         </Column>
-        <Column header="Status" class="w-44">
+        <Column header="Status" class="w-48">
           <template #body="{ data }">
             <Select
               :model-value="data.status"
@@ -394,7 +394,7 @@ onMounted(() => {
               :loading="statusUpdating === data.id"
               :disabled="statusUpdating === data.id"
               :aria-label="`Status ${data.name}`"
-              class="w-36"
+              class="w-40 border-transparent! bg-transparent! shadow-none! hover:border-slate-200! [&_.p-select-label]:overflow-visible!"
               @update:model-value="(value: ProductStatus) => changeStatus(data, value)"
             >
               <template #value="{ value }">
@@ -445,7 +445,8 @@ onMounted(() => {
                 icon="pi pi-trash"
                 text
                 rounded
-                severity="danger"
+                severity="secondary"
+                class="hover:text-red-600!"
                 aria-label="Hapus produk"
                 @click="confirmDelete(data)"
               />

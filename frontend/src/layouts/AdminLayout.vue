@@ -41,31 +41,31 @@ async function logout(): Promise<void> {
 <template>
   <div class="min-h-screen bg-slate-50 lg:pl-64">
     <aside
-      class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-slate-900 transition-transform duration-200 lg:translate-x-0"
+      class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:translate-x-0"
       :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
     >
-      <div class="flex h-16 items-center px-6">
-        <BrandMark inverse />
+      <div class="flex h-16 items-center border-b border-slate-200 px-6">
+        <BrandMark />
       </div>
-      <p class="px-6 pt-4 pb-2 text-xs font-semibold tracking-widest text-slate-500 uppercase">Menu</p>
+      <p class="px-6 pt-4 pb-2 text-xs font-semibold tracking-widest text-slate-400 uppercase">Menu</p>
       <nav class="flex flex-1 flex-col gap-1 px-3">
         <RouterLink
           v-for="item in menu"
           :key="item.name"
           :to="{ name: item.name }"
-          class="flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors"
-          :class="route.name === item.name ? 'bg-brand text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'"
+          class="relative flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors"
+          :class="route.name === item.name ? 'bg-red-50 text-brand before:absolute before:inset-y-2 before:-left-3 before:w-1 before:rounded-r-full before:bg-brand' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'"
         >
           <i :class="item.icon" />
           {{ item.label }}
         </RouterLink>
       </nav>
-      <div class="border-t border-slate-800 p-3">
+      <div class="border-t border-slate-200 p-3">
         <a
           href="/catalog"
           target="_blank"
           rel="noopener"
-          class="flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white"
+          class="flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900"
         >
           <i class="pi pi-external-link" />
           Lihat Katalog
@@ -76,7 +76,7 @@ async function logout(): Promise<void> {
     <div v-if="sidebarOpen" class="fixed inset-0 z-30 bg-slate-900/50 lg:hidden" @click="sidebarOpen = false" />
 
     <header
-      class="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/90 px-4 backdrop-blur lg:px-8"
+      class="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 lg:px-8"
     >
       <div class="flex items-center gap-3">
         <Button
@@ -95,7 +95,7 @@ async function logout(): Promise<void> {
           <p class="text-sm font-semibold text-slate-900">{{ auth.user?.name ?? 'Admin' }}</p>
           <p class="text-xs text-slate-500">{{ auth.user?.email }}</p>
         </div>
-        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-red-50 font-bold text-brand">{{ initial }}</span>
+        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white">{{ initial }}</span>
         <Button
           icon="pi pi-sign-out"
           label="Keluar"

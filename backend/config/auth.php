@@ -15,6 +15,12 @@ return [
     |
     */
 
+    'admin' => [
+        'name' => env('ADMIN_NAME', 'Admin Kencana'),
+        'email' => env('ADMIN_EMAIL', 'admin@example.com'),
+        'password' => env('ADMIN_PASSWORD'),
+    ],
+
     'defaults' => [
         'guard' => env('AUTH_GUARD', 'web'),
         'passwords' => env('AUTH_PASSWORD_BROKER', 'users'),

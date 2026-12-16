@@ -71,7 +71,7 @@ Tabel bawaan lain (`sessions`, `cache`, `jobs`, `password_reset_tokens`) dibuat 
 
 | Data | Jumlah |
 |---|---|
-| Admin | 1 (`admin@kencana.test` / `password`) |
+| Admin | 1 (`admin@example.com`, password dari `ADMIN_PASSWORD` di `.env`) |
 | Kategori | 5: Roofing & Walling, Struktural, Dekoratif / Arsitektural, Kerangka Green House, Pendukung |
 | Produk | 15: 10 Published, 3 Draft, 2 Archived |
 
