@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+@import 'tailwindcss-primeui';
+@import '@fontsource-variable/figtree';
+@import 'primeicons/primeicons.css';
+
+@theme {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-brand: #e3000f;
+  --color-brand-dark: #b91c1c;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-white font-sans text-slate-800 antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-slate-900;
+  }
+}
