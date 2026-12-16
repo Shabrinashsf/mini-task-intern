@@ -1,0 +1,45 @@
+<?php
+
+return [
+    'array' => ':Attribute harus berupa daftar.',
+    'boolean' => ':Attribute harus bernilai benar atau salah.',
+    'distinct' => ':Attribute memiliki nilai yang duplikat.',
+    'email' => ':Attribute harus berupa alamat email yang valid.',
+    'enum' => ':Attribute yang dipilih tidak valid.',
+    'exists' => ':Attribute yang dipilih tidak ditemukan.',
+    'image' => ':Attribute harus berupa gambar.',
+    'integer' => ':Attribute harus berupa bilangan bulat.',
+    'max' => [
+        'array' => ':Attribute maksimal berisi :max item.',
+        'file' => ':Attribute maksimal berukuran :max kilobyte.',
+        'numeric' => ':Attribute maksimal bernilai :max.',
+        'string' => ':Attribute maksimal :max karakter.',
+    ],
+    'mimes' => ':Attribute harus berformat: :values.',
+    'min' => [
+        'array' => ':Attribute minimal berisi :min item.',
+        'file' => ':Attribute minimal berukuran :min kilobyte.',
+        'numeric' => ':Attribute minimal bernilai :min.',
+        'string' => ':Attribute minimal :min karakter.',
+    ],
+    'numeric' => ':Attribute harus berupa angka.',
+    'required' => ':Attribute wajib diisi.',
+    'string' => ':Attribute harus berupa teks.',
+    'unique' => ':Attribute sudah digunakan.',
+    'uploaded' => ':Attribute gagal diunggah.',
+
+    'attributes' => [
+        'name' => 'nama',
+        'description' => 'deskripsi',
+        'category_id' => 'kategori',
+        'price' => 'harga',
+        'stock' => 'stok',
+        'status' => 'status',
+        'image' => 'gambar',
+        'remove_image' => 'hapus gambar',
+        'email' => 'email',
+        'password' => 'password',
+        'ids' => 'daftar produk',
+        'ids.*' => 'produk',
+    ],
+];
