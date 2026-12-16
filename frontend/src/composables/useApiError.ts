@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { useToast } from 'primevue/usetoast'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import type { ApiErrorBody, FieldErrors } from '@/shared/types'
 
 export interface ParsedApiError {
@@ -50,6 +50,17 @@ export function useApiError() {
     fieldErrors.value = {}
   }
 
+  function clearFieldErrorsOnChange(fields: Record<string, () => unknown>): void {
+    for (const [field, source] of Object.entries(fields)) {
+      watch(source, () => {
+        if (field in fieldErrors.value) {
+          const { [field]: _removed, ...rest } = fieldErrors.value
+          fieldErrors.value = rest
+        }
+      })
+    }
+  }
+
   function handleError(error: unknown): ParsedApiError {
     const parsed = parseApiError(error)
     fieldErrors.value = parsed.fieldErrors
@@ -64,5 +75,5 @@ export function useApiError() {
     return parsed
   }
 
-  return { fieldErrors, clearErrors, handleError }
+  return { fieldErrors, clearErrors, clearFieldErrorsOnChange, handleError }
 }

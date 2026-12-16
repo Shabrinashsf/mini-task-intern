@@ -14,9 +14,14 @@ const visible = defineModel<boolean>('visible', { required: true })
 const emit = defineEmits<{ saved: [category: Category] }>()
 
 const toast = useToast()
-const { fieldErrors, clearErrors, handleError } = useApiError()
+const { fieldErrors, clearErrors, clearFieldErrorsOnChange, handleError } = useApiError()
 
 const form = reactive({ name: '', description: '' })
+
+clearFieldErrorsOnChange({
+  name: () => form.name,
+  description: () => form.description,
+})
 const saving = ref(false)
 const isEdit = computed(() => props.category !== null)
 
