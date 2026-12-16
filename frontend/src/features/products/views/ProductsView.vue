@@ -14,6 +14,7 @@ import { useRoute, useRouter, type LocationQuery } from 'vue-router'
 import { parseApiError, useApiError } from '@/composables/useApiError'
 import { useDebouncedRef } from '@/composables/useDebounce'
 import { categoriesApi } from '@/features/categories/api'
+import { categoryPath, toCategoryOptions } from '@/features/categories/options'
 import type { Category } from '@/features/categories/types'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
@@ -57,6 +58,7 @@ const perPage = ref(PER_PAGE_OPTIONS.includes(queryNumber(route.query, 'per_page
 const products = ref<Product[]>([])
 const meta = ref<PaginationMeta | null>(null)
 const categories = ref<Category[]>([])
+const categoryOptions = computed(() => toCategoryOptions(categories.value))
 const loading = ref(true)
 const loadError = ref<string | null>(null)
 const selected = ref<Product[]>([])
@@ -267,8 +269,8 @@ onMounted(() => {
         </IconField>
         <Select
           v-model="categoryId"
-          :options="categories"
-          option-label="name"
+          :options="categoryOptions"
+          option-label="label"
           option-value="id"
           placeholder="Semua kategori"
           aria-label="Filter kategori"
@@ -365,7 +367,7 @@ onMounted(() => {
               </div>
               <div class="min-w-0">
                 <p class="truncate font-semibold text-slate-900">{{ data.name }}</p>
-                <p class="truncate text-xs text-slate-500">{{ data.category?.name }}</p>
+                <p class="truncate text-xs text-slate-500">{{ categoryPath(data.category) }}</p>
               </div>
             </div>
           </template>

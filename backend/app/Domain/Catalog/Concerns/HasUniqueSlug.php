@@ -17,7 +17,7 @@ trait HasUniqueSlug
 
     protected function generateUniqueSlug(string $name): string
     {
-        $base = Str::slug($name) ?: 'item';
+        $base = Str::slug(str_replace('/', ' ', $name)) ?: 'item';
         $slug = $base;
         $suffix = 2;
 

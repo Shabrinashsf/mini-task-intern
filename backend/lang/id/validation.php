@@ -29,6 +29,7 @@ return [
     'uploaded' => ':Attribute gagal diunggah.',
 
     'attributes' => [
+        'parent_id' => 'kategori induk',
         'name' => 'nama',
         'description' => 'deskripsi',
         'category_id' => 'kategori',

@@ -10,6 +10,7 @@ import Textarea from 'primevue/textarea'
 import { useToast } from 'primevue/usetoast'
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useApiError } from '@/composables/useApiError'
+import { toCategoryOptions } from '@/features/categories/options'
 import type { Category } from '@/features/categories/types'
 import ProductImage from '@/shared/components/ProductImage.vue'
 import { productsApi } from '../api'
@@ -19,6 +20,7 @@ const MAX_IMAGE_BYTES = 2 * 1024 * 1024
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
 const props = defineProps<{ product: Product | null; categories: Category[] }>()
+const categoryOptions = computed(() => toCategoryOptions(props.categories))
 const visible = defineModel<boolean>('visible', { required: true })
 const emit = defineEmits<{ saved: [product: Product] }>()
 
@@ -241,8 +243,8 @@ async function submit(): Promise<void> {
           <Select
             v-model="form.categoryId"
             input-id="product-category"
-            :options="categories"
-            option-label="name"
+            :options="categoryOptions"
+            option-label="label"
             option-value="id"
             placeholder="Pilih kategori"
             :invalid="!!fieldErrors.category_id"

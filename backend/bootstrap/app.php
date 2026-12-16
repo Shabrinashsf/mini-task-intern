@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Catalog\Exceptions\CategoryStillHasChildren;
 use App\Domain\Catalog\Exceptions\CategoryStillHasProducts;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\QueryException;
@@ -27,6 +28,10 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         $exceptions->render(fn (CategoryStillHasProducts $e) => response()->json([
+            'message' => $e->getMessage(),
+        ], 409));
+
+        $exceptions->render(fn (CategoryStillHasChildren $e) => response()->json([
             'message' => $e->getMessage(),
         ], 409));
 

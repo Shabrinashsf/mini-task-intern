@@ -1,5 +1,5 @@
 <script setup lang="ts">
-withDefaults(defineProps<{ inverse?: boolean }>(), { inverse: false })
+withDefaults(defineProps<{ inverse?: boolean; tagline?: string }>(), { inverse: false, tagline: '' })
 </script>
 
 <template>
@@ -10,6 +10,9 @@ withDefaults(defineProps<{ inverse?: boolean }>(), { inverse: false })
     >
       K
     </span>
-    <span class="text-xl font-extrabold tracking-[0.18em]" :class="inverse ? 'text-white' : 'text-slate-900'">KENCANA</span>
+    <span class="flex flex-col leading-none">
+      <span class="text-xl font-extrabold tracking-[0.18em]" :class="inverse ? 'text-white' : 'text-slate-900'">KENCANA</span>
+      <span v-if="tagline" class="mt-1 text-[0.6rem] font-semibold tracking-wider text-brand">{{ tagline }}</span>
+    </span>
   </span>
 </template>

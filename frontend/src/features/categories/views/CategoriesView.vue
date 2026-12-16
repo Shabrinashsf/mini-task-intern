@@ -29,6 +29,8 @@ const dialogVisible = ref(false)
 const editing = ref<Category | null>(null)
 const deletingId = ref<number | null>(null)
 
+const roots = computed(() => categories.value.filter((category) => category.parent_id === null))
+
 const filtered = computed(() => {
   const term = search.value.trim().toLowerCase()
   if (!term) return categories.value
@@ -59,10 +61,13 @@ function openEdit(category: Category): void {
 
 function confirmDelete(category: Category): void {
   const count = category.products_count ?? 0
+  const children = category.children_count ?? 0
   confirm.require({
     header: 'Hapus kategori?',
     message:
-      count > 0
+      children > 0
+        ? `Kategori "${category.name}" masih memiliki ${children} subkategori. Sistem akan menolak penghapusan sampai subkategorinya dihapus atau dipindahkan. Tetap coba hapus?`
+        : count > 0
         ? `Kategori "${category.name}" masih memiliki ${count} produk. Sistem akan menolak penghapusan sampai produknya dipindahkan atau dihapus. Tetap coba hapus?`
         : `Kategori "${category.name}" akan dihapus permanen.`,
     icon: 'pi pi-exclamation-triangle',
@@ -128,8 +133,13 @@ onMounted(load)
 
         <Column field="name" header="Nama" sortable>
           <template #body="{ data }">
-            <p class="font-semibold text-slate-900">{{ data.name }}</p>
-            <p class="text-xs text-slate-400">/{{ data.slug }}</p>
+            <div :class="data.parent_id ? 'border-l-2 border-slate-200 pl-4 ml-3' : ''">
+              <p class="font-semibold text-slate-900">
+                {{ data.name }}
+                <span v-if="data.children_count" class="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">{{ data.children_count }} subkategori</span>
+              </p>
+              <p class="text-xs text-slate-400">{{ data.parent ? `Subkategori dari ${data.parent.name}` : `/${data.slug}` }}</p>
+            </div>
           </template>
         </Column>
         <Column field="description" header="Deskripsi" class="hidden md:table-cell">
@@ -180,6 +190,6 @@ onMounted(load)
       </DataTable>
     </section>
 
-    <CategoryFormDialog v-model:visible="dialogVisible" :category="editing" @saved="load" />
+    <CategoryFormDialog v-model:visible="dialogVisible" :category="editing" :parents="roots" @saved="load" />
   </div>
 </template>

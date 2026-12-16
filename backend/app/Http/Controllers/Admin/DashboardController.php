@@ -22,9 +22,9 @@ class DashboardController extends Controller
         $byStatus = collect(ProductStatus::cases())
             ->mapWithKeys(fn (ProductStatus $status) => [$status->value => (int) ($counts[$status->value] ?? 0)]);
 
-        $latest = Product::with('category')->sort('latest')->limit(5)->get();
+        $latest = Product::with('category.parent')->sort('latest')->limit(5)->get();
 
-        $lowStock = Product::with('category')
+        $lowStock = Product::with('category.parent')
             ->where('status', '!=', ProductStatus::Archived)
             ->where('stock', '<=', Product::LOW_STOCK_THRESHOLD)
             ->orderBy('stock')
@@ -35,7 +35,7 @@ class DashboardController extends Controller
         return response()->json([
             'data' => [
                 'total_products' => $byStatus->sum(),
-                'total_categories' => Category::count(),
+                'total_categories' => Category::roots()->count(),
                 'products_by_status' => $byStatus,
                 'latest_products' => ProductResource::collection($latest),
                 'low_stock_products' => ProductResource::collection($lowStock),

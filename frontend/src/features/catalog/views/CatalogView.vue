@@ -10,7 +10,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { parseApiError } from '@/composables/useApiError'
 import { useDebouncedRef } from '@/composables/useDebounce'
-import type { Category } from '@/features/categories/types'
+import { useCategoryTree } from '../categoryTree'
 import type { Product } from '@/features/products/types'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
@@ -42,15 +42,15 @@ const page = ref(Math.max(1, Number.parseInt(queryValue('page'), 10) || 1))
 
 const products = ref<Product[]>([])
 const meta = ref<PaginationMeta | null>(null)
-const categories = ref<Category[]>([])
-const categoriesLoading = ref(true)
+const { tree: categories, loading: categoriesLoading } = useCategoryTree()
 const loading = ref(true)
 const loadError = ref<string | null>(null)
 const gridTop = ref<HTMLElement | null>(null)
 
-const activeCategory = computed(() => categories.value.find((item) => item.slug === category.value) ?? null)
-const hasFilters = computed(() => Boolean(search.value || category.value))
+const activeRoot = computed(() => categories.value.find((root) => root.slug === category.value || root.children?.some((child) => child.slug === category.value)) ?? null)
+const activeCategory = computed(() => activeRoot.value?.slug === category.value ? activeRoot.value : (activeRoot.value?.children?.find((child) => child.slug === category.value) ?? null))
 const totalPublished = computed(() => categories.value.reduce((sum, item) => sum + (item.products_count ?? 0), 0))
+const hasFilters = computed(() => Boolean(search.value || category.value))
 
 function currentQuery(): CatalogQuery {
   return {
@@ -91,16 +91,6 @@ async function load(): Promise<void> {
   }
 }
 
-async function loadCategories(): Promise<void> {
-  try {
-    categories.value = await catalogApi.categories()
-  } catch {
-    categories.value = []
-  } finally {
-    categoriesLoading.value = false
-  }
-}
-
 watch([search, category, sort], () => {
   if (page.value !== 1) {
     page.value = 1
@@ -117,7 +107,7 @@ watch(page, () => {
 })
 
 function selectCategory(slug: string): void {
-  category.value = category.value === slug ? '' : slug
+  category.value = slug
 }
 
 function onPage(event: PageState): void {
@@ -130,10 +120,7 @@ function resetFilters(): void {
   category.value = ''
 }
 
-onMounted(() => {
-  loadCategories()
-  load()
-})
+onMounted(load)
 </script>
 
 <template>
@@ -153,39 +140,76 @@ onMounted(() => {
     </section>
 
     <section ref="gridTop" class="mx-auto max-w-7xl scroll-mt-20 px-4 pt-8 sm:px-6">
-      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Kategori">
-          <template v-if="categoriesLoading">
-            <Skeleton v-for="n in 5" :key="n" width="8rem" height="2.5rem" border-radius="9999px" />
-          </template>
-          <template v-else>
-            <button
-              type="button"
-              role="tab"
-              :aria-selected="!category"
-              class="shrink-0 rounded-full border px-5 py-2 text-sm font-bold transition-colors"
-              :class="!category ? 'border-brand bg-brand text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-brand hover:text-brand'"
-              @click="category = ''"
-            >
-              Semua <span class="ml-1 opacity-70">{{ totalPublished }}</span>
-            </button>
-            <button
-              v-for="item in categories"
-              :key="item.id"
-              type="button"
-              role="tab"
-              :aria-selected="category === item.slug"
-              class="shrink-0 rounded-full border px-5 py-2 text-sm font-bold transition-colors"
-              :class="category === item.slug ? 'border-brand bg-brand text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-brand hover:text-brand'"
-              @click="selectCategory(item.slug)"
-            >
-              {{ item.name }} <span class="ml-1 opacity-70">{{ item.products_count ?? 0 }}</span>
-            </button>
-          </template>
+      <div class="flex flex-col gap-4">
+        <div>
+          <p class="mb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase">Kategori</p>
+          <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="tablist" aria-label="Kategori">
+            <template v-if="categoriesLoading">
+              <Skeleton v-for="n in 5" :key="n" width="9rem" height="2.5rem" border-radius="9999px" />
+            </template>
+            <template v-else>
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="!category"
+                class="shrink-0 rounded-full border px-5 py-2 text-sm font-bold whitespace-nowrap transition-colors"
+                :class="!category ? 'border-brand bg-brand text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-brand hover:text-brand'"
+                @click="category = ''"
+              >
+                Semua Produk <span class="ml-1 opacity-70">{{ totalPublished }}</span>
+              </button>
+              <button
+                v-for="item in categories"
+                :key="item.id"
+                type="button"
+                role="tab"
+                :aria-selected="activeRoot?.id === item.id"
+                class="shrink-0 rounded-full border px-5 py-2 text-sm font-bold whitespace-nowrap transition-colors"
+                :class="activeRoot?.id === item.id ? 'border-brand bg-brand text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-brand hover:text-brand'"
+                @click="selectCategory(item.slug)"
+              >
+                {{ item.name }} <span class="ml-1 opacity-70">{{ item.products_count ?? 0 }}</span>
+              </button>
+            </template>
+          </div>
         </div>
 
-        <div class="flex gap-3">
-          <IconField class="flex-1 lg:w-72">
+        <div
+          v-if="activeRoot?.children?.length"
+          class="flex flex-col gap-2 rounded-2xl bg-slate-50 px-4 py-3 sm:flex-row sm:items-center sm:gap-4"
+        >
+          <p class="shrink-0 text-xs font-semibold tracking-wider text-slate-500 uppercase">Subkategori</p>
+          <div class="-mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist" :aria-label="`Subkategori ${activeRoot.name}`">
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="category === activeRoot.slug"
+              class="shrink-0 border-b-2 px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition-colors"
+              :class="category === activeRoot.slug ? 'border-brand text-brand' : 'border-transparent text-slate-600 hover:text-brand'"
+              @click="selectCategory(activeRoot.slug)"
+            >
+              Semua <span class="ml-1 opacity-60">{{ activeRoot.products_count ?? 0 }}</span>
+            </button>
+            <button
+              v-for="child in activeRoot.children"
+              :key="child.id"
+              type="button"
+              role="tab"
+              :aria-selected="category === child.slug"
+              class="shrink-0 border-b-2 px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition-colors"
+              :class="[
+                category === child.slug ? 'border-brand text-brand' : 'border-transparent hover:text-brand',
+                child.products_count ? 'text-slate-600' : 'text-slate-400',
+              ]"
+              @click="selectCategory(child.slug)"
+            >
+              {{ child.name }} <span class="ml-1 opacity-60">{{ child.products_count ?? 0 }}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex gap-3 sm:max-w-xl">
+          <IconField class="flex-1">
             <InputIcon class="pi pi-search" />
             <InputText
               v-model="searchInput"

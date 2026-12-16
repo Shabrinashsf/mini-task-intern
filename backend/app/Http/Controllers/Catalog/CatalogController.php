@@ -18,12 +18,20 @@ class CatalogController extends Controller
 
     public function categories(): AnonymousResourceCollection
     {
-        $categories = Category::query()
-            ->withCount(['products' => fn ($query) => $query->published()])
+        $published = fn ($query) => $query->published();
+
+        $roots = Category::roots()
+            ->withCount(['products' => $published])
+            ->with(['children' => fn ($query) => $query->withCount(['products' => $published])])
+            ->orderBy('sort_order')
             ->orderBy('name')
             ->get();
 
-        return CategoryResource::collection($categories);
+        foreach ($roots as $root) {
+            $root->products_count += $root->children->sum('products_count');
+        }
+
+        return CategoryResource::collection($roots);
     }
 
     public function index(Request $request): AnonymousResourceCollection
@@ -31,9 +39,11 @@ class CatalogController extends Controller
         $categorySlug = $request->query('category');
 
         $products = Product::published()
-            ->with('category')
+            ->with('category.parent')
             ->search($request->query('search'))
-            ->when(is_string($categorySlug) && $categorySlug !== '', fn ($query) => $query->whereRelation('category', 'slug', $categorySlug))
+            ->when(is_string($categorySlug) && $categorySlug !== '', fn ($query) => $query->whereHas('category', fn ($category) => $category
+                ->where('slug', $categorySlug)
+                ->orWhereHas('parent', fn ($parent) => $parent->where('slug', $categorySlug))))
             ->sort($request->query('sort'))
             ->paginate(self::PER_PAGE)
             ->withQueryString();
@@ -50,9 +60,11 @@ class CatalogController extends Controller
     {
         $product = $this->findPublished($slug);
 
+        $rootId = $product->category->parent_id ?? $product->category_id;
+
         $related = Product::published()
-            ->with('category')
-            ->where('category_id', $product->category_id)
+            ->with('category.parent')
+            ->whereIn('category_id', Category::query()->where('id', $rootId)->orWhere('parent_id', $rootId)->pluck('id'))
             ->whereKeyNot($product->getKey())
             ->sort('latest')
             ->limit(self::RELATED_LIMIT)
@@ -63,6 +75,6 @@ class CatalogController extends Controller
 
     private function findPublished(string $slug): Product
     {
-        return Product::published()->with('category')->where('slug', $slug)->firstOrFail();
+        return Product::published()->with('category.parent')->where('slug', $slug)->firstOrFail();
     }
 }

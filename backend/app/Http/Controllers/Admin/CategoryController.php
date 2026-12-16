@@ -15,28 +15,39 @@ class CategoryController extends Controller
 {
     public function index(): AnonymousResourceCollection
     {
-        $categories = Category::withCount('products')->orderBy('name')->get();
+        $all = Category::withCount(['products', 'children'])
+            ->with('parent:id,name,slug')
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
 
-        return CategoryResource::collection($categories);
+        $ordered = collect();
+
+        foreach ($all->whereNull('parent_id') as $root) {
+            $ordered->push($root);
+            $ordered = $ordered->concat($all->where('parent_id', $root->id));
+        }
+
+        return CategoryResource::collection($ordered);
     }
 
     public function store(CategoryRequest $request): JsonResponse
     {
-        $category = Category::create($request->validated())->loadCount('products');
+        $category = Category::create($request->validated())->loadCount(['products', 'children'])->load('parent:id,name,slug');
 
         return (new CategoryResource($category))->response()->setStatusCode(201);
     }
 
     public function show(Category $category): CategoryResource
     {
-        return new CategoryResource($category->loadCount('products'));
+        return new CategoryResource($category->loadCount(['products', 'children'])->load('parent:id,name,slug'));
     }
 
     public function update(CategoryRequest $request, Category $category): CategoryResource
     {
         $category->update($request->validated());
 
-        return new CategoryResource($category->loadCount('products'));
+        return new CategoryResource($category->loadCount(['products', 'children'])->load('parent:id,name,slug'));
     }
 
     public function destroy(Category $category, DeleteCategory $deleteCategory): Response

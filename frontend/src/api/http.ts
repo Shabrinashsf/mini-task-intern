@@ -3,7 +3,7 @@ import type { Router } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
 export const http = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api',
+  baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:8001/api',
   headers: { Accept: 'application/json' },
   timeout: 15000,
 })

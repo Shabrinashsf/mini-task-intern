@@ -9,6 +9,11 @@ class CategoryFactory extends Factory
 {
     protected $model = Category::class;
 
+    public function childOf(Category $parent): static
+    {
+        return $this->state(['parent_id' => $parent->id]);
+    }
+
     public function definition(): array
     {
         return [

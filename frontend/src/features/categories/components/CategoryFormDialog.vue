@@ -2,6 +2,7 @@
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
+import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 import { useToast } from 'primevue/usetoast'
 import { computed, reactive, ref, watch } from 'vue'
@@ -9,27 +10,31 @@ import { useApiError } from '@/composables/useApiError'
 import { categoriesApi } from '../api'
 import type { Category } from '../types'
 
-const props = defineProps<{ category: Category | null }>()
+const props = defineProps<{ category: Category | null; parents: Category[] }>()
 const visible = defineModel<boolean>('visible', { required: true })
 const emit = defineEmits<{ saved: [category: Category] }>()
 
 const toast = useToast()
 const { fieldErrors, clearErrors, clearFieldErrorsOnChange, handleError } = useApiError()
 
-const form = reactive({ name: '', description: '' })
+const form = reactive({ name: '', description: '', parentId: null as number | null })
 
 clearFieldErrorsOnChange({
   name: () => form.name,
   description: () => form.description,
+  parent_id: () => form.parentId,
 })
 const saving = ref(false)
 const isEdit = computed(() => props.category !== null)
+const hasChildren = computed(() => (props.category?.children_count ?? 0) > 0)
+const parentOptions = computed(() => props.parents.filter((parent) => parent.id !== props.category?.id))
 
 watch(visible, (open) => {
   if (!open) return
   clearErrors()
   form.name = props.category?.name ?? ''
   form.description = props.category?.description ?? ''
+  form.parentId = props.category?.parent_id ?? null
 })
 
 function validate(): boolean {
@@ -47,7 +52,7 @@ async function submit(): Promise<void> {
   clearErrors()
   if (!validate()) return
 
-  const payload = { name: form.name.trim(), description: form.description.trim() || null }
+  const payload = { name: form.name.trim(), description: form.description.trim() || null, parent_id: form.parentId }
   saving.value = true
   try {
     const saved = props.category
@@ -91,6 +96,23 @@ async function submit(): Promise<void> {
           autofocus
         />
         <small v-if="fieldErrors.name" class="text-red-600">{{ fieldErrors.name }}</small>
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="category-parent" class="text-sm font-semibold text-slate-700">Kategori induk</label>
+        <Select
+          v-model="form.parentId"
+          input-id="category-parent"
+          :options="parentOptions"
+          option-label="name"
+          option-value="id"
+          placeholder="Tidak ada (kategori utama)"
+          :disabled="hasChildren"
+          :invalid="!!fieldErrors.parent_id"
+          show-clear
+          fluid
+        />
+        <small v-if="hasChildren" class="text-slate-500">Kategori ini memiliki subkategori, jadi tidak bisa dijadikan subkategori.</small>
+        <small v-if="fieldErrors.parent_id" class="text-red-600">{{ fieldErrors.parent_id }}</small>
       </div>
       <div class="flex flex-col gap-2">
         <label for="category-description" class="text-sm font-semibold text-slate-700">Deskripsi</label>
